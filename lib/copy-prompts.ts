@@ -1,0 +1,145 @@
+export type CopyCategory =
+  | "STATIC"
+  | "CAROUSEL"
+  | "AI_VIDEO_SCRIPT"
+  | "RECORDED_VIDEO_SCRIPT"
+  | "LANDING_PAGE"
+  | "EMAIL_MARKETING"
+
+const CATEGORY_INSTRUCTIONS: Record<CopyCategory, string> = {
+  STATIC: `Você está criando copy para um ANÚNCIO ESTÁTICO (imagem única).
+Estrutura obrigatória:
+- HEADLINE (curta, impactante, até 8 palavras)
+- BODY (2-3 linhas de benefício/agitação)
+- CTA (botão/call-to-action)
+Seja direto. A headline deve parar o scroll.`,
+
+  CAROUSEL: `Você está criando copy para um CARROSSEL de anúncio.
+Estrutura obrigatória:
+- CARD 1 (capa): Headline que faz querer ver mais
+- CARDS 2-4: Um benefício/ponto por card
+- CARD FINAL: CTA claro
+Cada card tem texto curto (máx 2 linhas). O conjunto deve contar uma história progressiva.`,
+
+  AI_VIDEO_SCRIPT: `Você está criando um SCRIPT para VÍDEO DE IA (avatar/texto animado).
+Estrutura obrigatória:
+- HOOK (0-3s): Frase que prende atenção imediata
+- PROBLEMA (3-10s): Agitar a dor do público
+- SOLUÇÃO (10-25s): Apresentar o produto como resposta
+- PROVA (25-35s): Social proof, resultado, número
+- CTA (35-45s): Ação específica urgente
+Linguagem simples, frases curtas, ritmo de fala natural.`,
+
+  RECORDED_VIDEO_SCRIPT: `Você está criando um SCRIPT para VÍDEO GRAVADO (talking head).
+Estrutura obrigatória:
+- GANCHO: Primeira frase bombástica (diz o maior benefício ou faz pergunta instigante)
+- DESENVOLVIMENTO: Problema → Jornada → Solução → Diferencial
+- OFERTA: Apresentar o produto com valor
+- CTA: Instruir a ação exata
+Tom conversacional, autêntico. Use marcações [PAUSA], [EMOÇÃO], [MOSTRAR PRODUTO] etc.`,
+
+  LANDING_PAGE: `Você está criando copy para uma LANDING PAGE completa.
+Estrutura obrigatória:
+- HERO: Headline principal + subheadline + CTA above-the-fold
+- PROBLEMA: Seção que valida a dor do visitante
+- SOLUÇÃO: Como o produto resolve
+- BENEFÍCIOS: Lista de 3-5 bullet points do que o cliente ganha
+- PROVA SOCIAL: Depoimento ou resultado (crie um realista)
+- OFERTA: O que está incluso, preço, garantia
+- CTA FINAL: Urgência + botão
+Cada seção tem título e corpo. Copy deve ser vendedora mas não hipérbole.`,
+
+  EMAIL_MARKETING: `Você está criando um EMAIL DE MARKETING.
+Estrutura obrigatória:
+- ASSUNTO: Linha de assunto irresistível (A/B: crie 2 opções)
+- PRÉ-HEADER: 50-90 chars de complemento do assunto
+- ABERTURA: Conectar imediatamente com dor/desejo
+- CORPO: História ou argumento central (curto, 3-4 parágrafos)
+- OFERTA: O que exatamente o leitor vai receber/fazer
+- CTA: Link/botão + urgência se aplicável
+- ASSINATURA: Tom humano
+Escreva como para um amigo. Nada corporativo.`,
+}
+
+export function buildCopyPrompt(params: {
+  category: CopyCategory
+  framework: string
+  funnelStage: string
+  offer: string
+  focus: string
+  niche: string | null
+  additionalContext?: string
+}) {
+  const { category, framework, funnelStage, offer, focus, niche, additionalContext } = params
+
+  const funnelMap: Record<string, string> = {
+    TOFU: "público frio — não sabe sobre a marca, foco em problema/dor/desejo",
+    MOFU: "público morno — já conhece o problema, foco em solução e diferencial",
+    BOFU: "público quente — já conhece a solução, foco em oferta, urgência e conversão",
+  }
+
+  return `Você é um especialista em copywriting de performance digital da V4 Company — agência de marketing data-driven.
+Sua missão é criar copies que geram resultado real: cliques, leads, vendas.
+
+## CONTEXTO DO CLIENTE
+${niche ? `Nicho: ${niche}` : ""}
+Oferta: ${offer}
+Foco atual: ${focus}
+
+## BRIEFING DA COPY
+Categoria: ${category}
+Framework: ${framework}
+Funil: ${funnelStage} (${funnelMap[funnelStage] ?? ""})
+${additionalContext ? `Instruções adicionais: ${additionalContext}` : ""}
+
+## INSTRUÇÕES DO FORMATO
+${CATEGORY_INSTRUCTIONS[category]}
+
+## FRAMEWORK ${framework.toUpperCase()}
+Aplique rigorosamente o framework ${framework} na construção de cada opção.
+
+## OUTPUT OBRIGATÓRIO
+Gere EXATAMENTE 3 opções de copy seguindo o JSON abaixo. Não escreva nada fora do JSON.
+
+{
+  "options": [
+    {
+      "content": "...(copy completa formatada)...",
+      "score": 82,
+      "reasoning": "Por que esta opção tem potencial de conversão (1-2 frases)"
+    },
+    {
+      "content": "...",
+      "score": 75,
+      "reasoning": "..."
+    },
+    {
+      "content": "...",
+      "score": 68,
+      "reasoning": "..."
+    }
+  ]
+}
+
+Regras de score: 90-100 = excepcional, 70-89 = forte, 50-69 = médio, <50 = fraco. Seja honesto.
+Cada opção deve ter um ângulo diferente (ex: dor vs. benefício vs. prova social).`
+}
+
+export function buildChatSystemPrompt(project: {
+  name: string
+  clientName: string
+  offer: string
+  focus: string
+  niche: string | null
+}) {
+  return `Você é um assistente especialista em marketing digital e copywriting da V4 Company.
+Você está ajudando com o projeto "${project.name}" do cliente "${project.clientName}".
+
+Contexto do projeto:
+${project.niche ? `Nicho: ${project.niche}` : ""}
+Oferta: ${project.offer}
+Foco atual da V4: ${project.focus}
+
+Responda de forma prática e direta. Quando sugerir copies ou textos, formate-os claramente.
+Você pode ajudar com: revisão de copies, geração de ideias, análise de ângulos, sugestões de framework, estratégia de funil, etc.`
+}

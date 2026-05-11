@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("ACCOUNT_MANAGER")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  projects Project[]
+  copies   Copy[]
+  chats    Chat[]
+}
+
+model Project {
+  id         String   @id @default(cuid())
+  name       String
+  clientName String
+  clientSite String?
+  offer      String
+  focus      String
+  niche      String?
+  status     String   @default("ACTIVE")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  files     ProjectFile[]
+  copies    Copy[]
+  chats     Chat[]
+  analytics ProjectAnalytics?
+}
+
+model ProjectFile {
+  id        String   @id @default(cuid())
+  name      String
+  type      String
+  filePath  String?
+  content   String?
+  createdAt DateTime @default(now())
+
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model Copy {
+  id          String   @id @default(cuid())
+  title       String
+  category    String
+  framework   String?
+  funnelStage String   @default("TOFU")
+  options     String
+  status      String   @default("DRAFT")
+  feedback    String?
+  googleDocId String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+}
+
+model Chat {
+  id        String   @id @default(cuid())
+  title     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  userId   String
+  user     User      @relation(fields: [userId], references: [id])
+  messages Message[]
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  role      String
+  content   String
+  createdAt DateTime @default(now())
+
+  chatId String
+  chat   Chat   @relation(fields: [chatId], references: [id], onDelete: Cascade)
+}
+
+model ProjectAnalytics {
+  id             String   @id @default(cuid())
+  bestCategories String   @default("[]")
+  bestFrameworks String   @default("[]")
+  updatedAt      DateTime @updatedAt
+
+  projectId String  @unique
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
