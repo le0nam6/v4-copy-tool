@@ -4,7 +4,79 @@ import { prisma } from "@/lib/prisma"
 import Anthropic from "@anthropic-ai/sdk"
 import { buildCopyPrompt, type CopyCategory } from "@/lib/copy-prompts"
 
+export const maxDuration = 120 // segundos — necessário para LPs e artigos longos
+
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
+
+// Tokens estimados por opção gerada, por categoria
+const TOKENS_PER_OPTION: Record<string, number> = {
+  LANDING_PAGE: 3200,
+  SEO_ARTICLE: 3000,
+  RECORDED_VIDEO_SCRIPT: 2000,
+  AI_VIDEO_SCRIPT: 1500,
+  EMAIL_MARKETING: 1400,
+  CAROUSEL: 1200,
+  REELS_SCRIPT: 1200,
+  LINKEDIN_POST: 1000,
+  THREAD: 1000,
+  GOOGLE_RSA: 900,
+  GOOGLE_EXTENSIONS: 900,
+  FEED_POST: 800,
+  STORIES: 800,
+  GOOGLE_DISPLAY: 700,
+  STATIC: 600,
+  WHATSAPP: 500,
+}
+
+function calcMaxTokens(category: string, quantity: number): number {
+  const perOption = TOKENS_PER_OPTION[category] ?? 1000
+  // overhead do JSON + instruções + margem de segurança de 20%
+  return Math.min(Math.ceil(perOption * quantity * 1.2) + 400, 16000)
+}
+
+type CopyOption = { content: string; score: number; reasoning: string }
+
+function extractOptions(raw: string): CopyOption[] | null {
+  // 1. tenta parse direto do JSON limpo
+  const jsonStart = raw.indexOf("{")
+  if (jsonStart === -1) return null
+
+  let text = raw.slice(jsonStart)
+
+  // 2. parse normal
+  try {
+    const parsed = JSON.parse(text)
+    if (Array.isArray(parsed.options) && parsed.options.length > 0) return parsed.options
+  } catch {
+    // prossegue para reparo
+  }
+
+  // 3. resposta truncada: fecha o JSON nos últimos colchetes/chaves válidos
+  // remove tudo depois do último objeto completo (fecha em "}") e fecha o array
+  const lastClose = text.lastIndexOf('"}')
+  if (lastClose !== -1) {
+    const trimmed = text.slice(0, lastClose + 2) + "\n    ]\n}"
+    try {
+      const parsed = JSON.parse(trimmed)
+      if (Array.isArray(parsed.options) && parsed.options.length > 0) return parsed.options
+    } catch {
+      // fallback abaixo
+    }
+  }
+
+  // 4. extrai objetos individualmente via regex
+  const optionRegex = /\{\s*"content"\s*:\s*"([\s\S]*?)"\s*,\s*"score"\s*:\s*(\d+)\s*,\s*"reasoning"\s*:\s*"([\s\S]*?)"\s*\}/g
+  const results: CopyOption[] = []
+  let match
+  while ((match = optionRegex.exec(raw)) !== null) {
+    results.push({
+      content: match[1].replace(/\\n/g, "\n").replace(/\\"/g, '"'),
+      score: Number(match[2]),
+      reasoning: match[3].replace(/\\n/g, "\n").replace(/\\"/g, '"'),
+    })
+  }
+  return results.length > 0 ? results : null
+}
 
 const CATEGORY_TITLES: Record<string, string> = {
   // Pago
@@ -57,26 +129,31 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   })
 
   try {
+    const maxTokens = calcMaxTokens(category, safeQuantity)
+
     const stream = await client.messages.stream({
       model: "claude-sonnet-4-6",
-      max_tokens: 4096,
+      max_tokens: maxTokens,
       messages: [{ role: "user", content: prompt }],
     })
 
     const message = await stream.finalMessage()
-    const rawText = message.content[0].type === "text" ? message.content[0].text : ""
 
-    // Extract JSON from response
-    const jsonMatch = rawText.match(/\{[\s\S]*\}/)
-    if (!jsonMatch) {
-      return NextResponse.json({ error: "Resposta da IA inválida" }, { status: 500 })
+    if (message.stop_reason === "max_tokens") {
+      console.warn(`[copies] max_tokens atingido: category=${category} qty=${safeQuantity} limit=${maxTokens}`)
     }
 
-    const parsed = JSON.parse(jsonMatch[0])
-    const options = parsed.options ?? []
+    const rawText = message.content[0].type === "text" ? message.content[0].text : ""
 
-    if (!Array.isArray(options) || options.length === 0) {
-      return NextResponse.json({ error: "IA não retornou opções" }, { status: 500 })
+    // Extrai o JSON de forma robusta — tenta reparar resposta truncada
+    const options = extractOptions(rawText)
+
+    if (!options || options.length === 0) {
+      console.error("[copies] JSON inválido. Raw:", rawText.slice(0, 500))
+      return NextResponse.json(
+        { error: "A IA não conseguiu gerar as opções. Tente reduzir a quantidade ou simplificar o briefing." },
+        { status: 500 }
+      )
     }
 
     const title = `${CATEGORY_TITLES[category] ?? category} — ${framework} — ${new Date().toLocaleDateString("pt-BR")}`
