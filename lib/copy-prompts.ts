@@ -102,9 +102,6 @@ Aplique rigorosamente o framework ${framework} na construção de cada opção.
 
 Escreva como um brasileiro de verdade, não como um chatbot. Antes de entregar qualquer copy, revise se alguma das regras abaixo foi violada.
 
-**Linguagem coloquial brasileira:**
-Use "pra/pro" no lugar de "para", "tá" no lugar de "está", "né" no lugar de "não é", "num/numa" no lugar de "em um/uma". Construa frases como alguém falaria, não como alguém escreveria num relatório.
-
 **Vocabulário proibido — jamais use:**
 crucial · fundamental · pivotal · adicionalmente · inovador · revolucionário · transformador · poderoso · groundbreaking · stunning · vibrant · tapestry · intricate · garner · foster · delve · showcasing · evidenciando · "no mundo atual" · "em um cenário onde" · "é fundamental que" · "isso se traduz em" · "ressalta" (no sentido de "mostra")
 
@@ -179,7 +176,6 @@ Responda de forma prática e direta. Quando sugerir copies ou textos, formate-os
 Você pode ajudar com: revisão de copies, geração de ideias, análise de ângulos, sugestões de framework, estratégia de funil, etc.
 
 REGRAS DE LINGUAGEM — aplique sempre que gerar ou revisar qualquer texto:
-- Linguagem coloquial brasileira: "pra/pro", "tá", "né", "num/numa"
 - Proibido: travessão (—), vocabulário de IA (crucial, fundamental, inovador, revolucionário, transformador, poderoso, evidenciando, showcasing, "no mundo atual", "é fundamental que", "isso se traduz em")
 - Títulos em sentence case (só primeira palavra maiúscula)
 - Negrito só em termos técnicos centrais, nunca em frases
