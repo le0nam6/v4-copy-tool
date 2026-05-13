@@ -3,16 +3,14 @@ export const dynamic = "force-dynamic"
 import { getSystemUser } from "@/lib/get-user"
 import { prisma } from "@/lib/prisma"
 import Link from "next/link"
-import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { FolderOpen, Plus, Globe, Calendar } from "lucide-react"
+import { FolderOpen, Plus } from "lucide-react"
+import { ProjectsGrid } from "./projects-grid"
 
 export default async function ProjectsPage() {
   const user = await getSystemUser()
-  const userId = user.id
 
   const projects = await prisma.project.findMany({
-    where: { userId },
+    where: { userId: user.id },
     orderBy: { updatedAt: "desc" },
     include: { _count: { select: { copies: true, chats: true } } },
   })
@@ -43,49 +41,7 @@ export default async function ProjectsPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-          {projects.map((p) => (
-            <Link key={p.id} href={`/projects/${p.id}`}>
-              <Card className="hover:border-primary/40 hover:shadow-sm transition-all cursor-pointer h-full">
-                <CardContent className="pt-6">
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold truncate">{p.name}</h3>
-                      <p className="text-sm text-muted-foreground truncate">{p.clientName}</p>
-                    </div>
-                    <Badge variant={p.status === "ACTIVE" ? "default" : "secondary"} className="ml-2 shrink-0 text-xs">
-                      {p.status === "ACTIVE" ? "Ativo" : "Arquivado"}
-                    </Badge>
-                  </div>
-
-                  {p.niche && (
-                    <p className="text-xs text-muted-foreground mb-3 bg-muted/50 px-2 py-1 rounded-md inline-block">{p.niche}</p>
-                  )}
-
-                  <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{p.offer}</p>
-
-                  <div className="flex items-center gap-4 text-xs text-muted-foreground border-t pt-3">
-                    {p.clientSite && (
-                      <span className="flex items-center gap-1 truncate">
-                        <Globe className="h-3 w-3 shrink-0" />
-                        {p.clientSite.replace(/^https?:\/\//, "")}
-                      </span>
-                    )}
-                    <span className="ml-auto shrink-0 flex items-center gap-1">
-                      <Calendar className="h-3 w-3" />
-                      {new Date(p.updatedAt).toLocaleDateString("pt-BR")}
-                    </span>
-                  </div>
-
-                  <div className="flex gap-3 mt-3 text-xs text-muted-foreground">
-                    <span>{p._count.copies} copies</span>
-                    <span>{p._count.chats} chats</span>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          ))}
-        </div>
+        <ProjectsGrid initialProjects={projects} />
       )}
     </div>
   )
