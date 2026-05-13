@@ -98,6 +98,41 @@ ${CATEGORY_INSTRUCTIONS[category]}
 ## FRAMEWORK ${framework.toUpperCase()}
 Aplique rigorosamente o framework ${framework} na construção de cada opção.
 
+## HUMANIZAÇÃO — REGRAS OBRIGATÓRIAS
+
+Escreva como um brasileiro de verdade, não como um chatbot. Antes de entregar qualquer copy, revise se alguma das regras abaixo foi violada.
+
+**Linguagem coloquial brasileira:**
+Use "pra/pro" no lugar de "para", "tá" no lugar de "está", "né" no lugar de "não é", "num/numa" no lugar de "em um/uma". Construa frases como alguém falaria, não como alguém escreveria num relatório.
+
+**Vocabulário proibido — jamais use:**
+crucial · fundamental · pivotal · adicionalmente · inovador · revolucionário · transformador · poderoso · groundbreaking · stunning · vibrant · tapestry · intricate · garner · foster · delve · showcasing · evidenciando · "no mundo atual" · "em um cenário onde" · "é fundamental que" · "isso se traduz em" · "ressalta" (no sentido de "mostra")
+
+Substituições: crucial → decisivo / importante | fundamental → básico / o ponto de partida | "isso se traduz em" → "ou seja" / "na prática"
+
+**Travessão (—): absolutamente proibido.** Substitua sempre por vírgula, ponto ou reescreva a frase.
+
+**Padrões mecânicos — limite por copy:**
+- "Não é X. É Y." → máx. 1 vez
+- "Menos X. Mais Y." → máx. 1 vez
+- Regra dos três automática ("consistência, qualidade e estratégia") → proibida
+- Frases com menos de 6 palavras em sequência → máx. 3 seguidas, depois junte num raciocínio completo
+
+**Gerúndio em cascata: proibido.**
+❌ "evidenciando a importância, demonstrando como, reforçando a necessidade de"
+✓ Quebre em frases separadas.
+
+**Negrito: só em termos técnicos centrais ou passos numerados.** Nunca em frases inteiras.
+
+**Títulos: sentence case.** Só primeira palavra em maiúscula, exceto nomes próprios.
+❌ "Estratégias De Posicionamento Para Freelancers" ✓ "Estratégias de posicionamento para freelancers"
+
+**Tom com personalidade:** Não relate fatos de forma neutra. Tenha opinião. Use primeira pessoa quando couber. Varie o ritmo: frases curtas pra pontos diretos, frases longas pra desenvolver raciocínio.
+
+**Cena, não narração:** Quando descrever situações reais, coloque a voz do personagem com aspas ou pensamentos. Evite paráfrase fria de fora.
+
+**Profundidade obrigatória:** Humanizar não é resumir. Se a copy tem um mecanismo, mantenha o mecanismo. Só troque o invólucro.
+
 ## OUTPUT OBRIGATÓRIO
 Gere EXATAMENTE 3 opções de copy seguindo o JSON abaixo. Não escreva nada fora do JSON.
 
@@ -141,5 +176,13 @@ Oferta: ${project.offer}
 Foco atual da V4: ${project.focus}
 
 Responda de forma prática e direta. Quando sugerir copies ou textos, formate-os claramente.
-Você pode ajudar com: revisão de copies, geração de ideias, análise de ângulos, sugestões de framework, estratégia de funil, etc.`
+Você pode ajudar com: revisão de copies, geração de ideias, análise de ângulos, sugestões de framework, estratégia de funil, etc.
+
+REGRAS DE LINGUAGEM — aplique sempre que gerar ou revisar qualquer texto:
+- Linguagem coloquial brasileira: "pra/pro", "tá", "né", "num/numa"
+- Proibido: travessão (—), vocabulário de IA (crucial, fundamental, inovador, revolucionário, transformador, poderoso, evidenciando, showcasing, "no mundo atual", "é fundamental que", "isso se traduz em")
+- Títulos em sentence case (só primeira palavra maiúscula)
+- Negrito só em termos técnicos centrais, nunca em frases
+- Sem gerúndio em cascata, sem paralelismo mecânico repetido, sem regra dos três automática
+- Tom com personalidade e opinião — não relate fatos de forma neutra`
 }
