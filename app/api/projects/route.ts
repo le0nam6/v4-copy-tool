@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server"
 import { getSystemUser } from "@/lib/get-user"
 import { prisma } from "@/lib/prisma"
-import { writeFile, mkdir } from "fs/promises"
-import path from "path"
 
 export async function GET() {
   const user = await getSystemUser()
@@ -42,19 +40,15 @@ export async function POST(req: Request) {
       },
     })
 
-    const uploadsDir = path.join(process.cwd(), "uploads", project.id)
-    await mkdir(uploadsDir, { recursive: true })
-
+    // Vercel é serverless — sem filesystem. Conteúdo dos arquivos vai direto pro DB.
     const csvFile = formData.get("csv") as File | null
     if (csvFile && csvFile.size > 0) {
-      const buffer = Buffer.from(await csvFile.arrayBuffer())
-      const filePath = path.join(uploadsDir, csvFile.name)
-      await writeFile(filePath, buffer)
+      const content = await csvFile.text()
       await prisma.projectFile.create({
         data: {
           name: csvFile.name,
           type: "CAMPAIGN_CSV",
-          filePath,
+          content,
           projectId: project.id,
         },
       })
@@ -63,14 +57,12 @@ export async function POST(req: Request) {
     const transcriptFiles = formData.getAll("transcripts") as File[]
     for (const file of transcriptFiles.slice(0, 5)) {
       if (file.size === 0) continue
-      const buffer = Buffer.from(await file.arrayBuffer())
-      const filePath = path.join(uploadsDir, file.name)
-      await writeFile(filePath, buffer)
+      const content = await file.text()
       await prisma.projectFile.create({
         data: {
           name: file.name,
           type: "CHECKIN_TRANSCRIPT",
-          filePath,
+          content,
           projectId: project.id,
         },
       })
