@@ -15,6 +15,7 @@ type Project = {
   offer: string
   focus: string
   niche: string | null
+  status: string
   files: Array<{ id: string; name: string; type: string; createdAt: Date }>
   copies: Array<{
     id: string
