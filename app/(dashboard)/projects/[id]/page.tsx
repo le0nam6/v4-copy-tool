@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation"
-import { getServerSession } from "next-auth"
-import { authOptions } from "@/lib/auth"
+import { getSystemUser } from "@/lib/get-user"
 import { prisma } from "@/lib/prisma"
 import { ProjectTabs } from "./project-tabs"
 import { Badge } from "@/components/ui/badge"
@@ -8,10 +7,10 @@ import { Globe, Calendar } from "lucide-react"
 
 export default async function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const session = await getServerSession(authOptions)
+  const user = await getSystemUser()
 
   const project = await prisma.project.findFirst({
-    where: { id, userId: session!.user.id },
+    where: { id, userId: user.id },
     include: {
       files: { orderBy: { createdAt: "desc" } },
       copies: { orderBy: { createdAt: "desc" }, include: { user: { select: { name: true } } } },
@@ -49,7 +48,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
         </div>
       </div>
 
-      <ProjectTabs project={project} userRole={session!.user.role} userId={session!.user.id} />
+      <ProjectTabs project={project} userRole={user.role} userId={user.id} />
     </div>
   )
 }

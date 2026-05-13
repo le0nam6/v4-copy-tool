@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server"
-import { getServerSession } from "next-auth"
-import { authOptions } from "@/lib/auth"
+import { getSystemUser } from "@/lib/get-user"
 import { prisma } from "@/lib/prisma"
 import Anthropic from "@anthropic-ai/sdk"
 import { buildCopyPrompt, type CopyCategory } from "@/lib/copy-prompts"
@@ -17,13 +16,11 @@ const CATEGORY_TITLES: Record<string, string> = {
 }
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await getServerSession(authOptions)
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-
+  const user = await getSystemUser()
   const { id: projectId } = await params
 
   const project = await prisma.project.findFirst({
-    where: { id: projectId, userId: session.user.id },
+    where: { id: projectId, userId: user.id },
   })
   if (!project) return NextResponse.json({ error: "Projeto não encontrado" }, { status: 404 })
 
@@ -76,7 +73,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         funnelStage,
         options: JSON.stringify(options),
         projectId,
-        userId: session.user.id,
+        userId: user.id,
       },
       include: { user: { select: { name: true } } },
     })
@@ -89,13 +86,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 }
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const session = await getServerSession(authOptions)
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-
+  const user = await getSystemUser()
   const { id: projectId } = await params
 
   const copies = await prisma.copy.findMany({
-    where: { projectId, project: { userId: session.user.id } },
+    where: { projectId, project: { userId: user.id } },
     orderBy: { createdAt: "desc" },
     include: { user: { select: { name: true } } },
   })

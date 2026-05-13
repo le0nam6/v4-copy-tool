@@ -1,5 +1,4 @@
-import { getServerSession } from "next-auth"
-import { authOptions } from "@/lib/auth"
+import { getSystemUser } from "@/lib/get-user"
 import { prisma } from "@/lib/prisma"
 import Link from "next/link"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -7,8 +6,8 @@ import { Badge } from "@/components/ui/badge"
 import { FolderOpen, FileText, CheckCircle, Clock, Plus } from "lucide-react"
 
 export default async function DashboardPage() {
-  const session = await getServerSession(authOptions)!
-  const userId = session!.user.id
+  const user = await getSystemUser()
+  const userId = user.id
 
   const [totalProjects, totalCopies, pendingCopies, approvedCopies, recentProjects] = await Promise.all([
     prisma.project.count({ where: { userId } }),
@@ -34,7 +33,7 @@ export default async function DashboardPage() {
     <div className="flex-1 p-8">
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-2xl font-bold">Olá, {session!.user.name?.split(" ")[0]} 👋</h1>
+          <h1 className="text-2xl font-bold">Dashboard 👋</h1>
           <p className="text-muted-foreground mt-1">Veja o resumo dos seus projetos e copies</p>
         </div>
         <Link href="/projects/new" className="inline-flex items-center gap-2 h-8 px-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/80 transition-colors">

@@ -1,5 +1,4 @@
-import { getServerSession } from "next-auth"
-import { authOptions } from "@/lib/auth"
+import { getSystemUser } from "@/lib/get-user"
 import { prisma } from "@/lib/prisma"
 import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
@@ -7,8 +6,8 @@ import { Badge } from "@/components/ui/badge"
 import { FolderOpen, Plus, Globe, Calendar } from "lucide-react"
 
 export default async function ProjectsPage() {
-  const session = await getServerSession(authOptions)
-  const userId = session!.user.id
+  const user = await getSystemUser()
+  const userId = user.id
 
   const projects = await prisma.project.findMany({
     where: { userId },
