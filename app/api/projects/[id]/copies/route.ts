@@ -7,12 +7,25 @@ import { buildCopyPrompt, type CopyCategory } from "@/lib/copy-prompts"
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
 const CATEGORY_TITLES: Record<string, string> = {
+  // Pago
   STATIC: "Estático",
   CAROUSEL: "Carrossel",
   AI_VIDEO_SCRIPT: "Script Vídeo IA",
   RECORDED_VIDEO_SCRIPT: "Script Vídeo Gravado",
   LANDING_PAGE: "Landing Page",
   EMAIL_MARKETING: "Email Marketing",
+  // Google Ads
+  GOOGLE_RSA: "Google RSA",
+  GOOGLE_DISPLAY: "Google Display",
+  GOOGLE_EXTENSIONS: "Google Extensões",
+  // Orgânico
+  FEED_POST: "Post de Feed",
+  STORIES: "Stories",
+  REELS_SCRIPT: "Script Reels/TikTok",
+  LINKEDIN_POST: "Post LinkedIn",
+  SEO_ARTICLE: "Artigo SEO/Blog",
+  THREAD: "Thread",
+  WHATSAPP: "WhatsApp",
 }
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -24,11 +37,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   })
   if (!project) return NextResponse.json({ error: "Projeto não encontrado" }, { status: 404 })
 
-  const { category, funnelStage, framework, additionalContext } = await req.json()
+  const { category, funnelStage, framework, additionalContext, quantity } = await req.json()
 
   if (!category || !framework || !funnelStage) {
     return NextResponse.json({ error: "Campos obrigatórios: category, framework, funnelStage" }, { status: 400 })
   }
+
+  const safeQuantity = Math.min(Math.max(Number(quantity) || 3, 1), 6)
 
   const prompt = buildCopyPrompt({
     category: category as CopyCategory,
@@ -38,6 +53,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     focus: project.focus,
     niche: project.niche,
     additionalContext,
+    quantity: safeQuantity,
   })
 
   try {

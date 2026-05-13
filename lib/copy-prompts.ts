@@ -6,6 +6,10 @@ export type CopyCategory =
   | "RECORDED_VIDEO_SCRIPT"
   | "LANDING_PAGE"
   | "EMAIL_MARKETING"
+  // Google Ads
+  | "GOOGLE_RSA"
+  | "GOOGLE_DISPLAY"
+  | "GOOGLE_EXTENSIONS"
   // Tráfego Orgânico
   | "FEED_POST"
   | "STORIES"
@@ -16,6 +20,8 @@ export type CopyCategory =
   | "WHATSAPP"
 
 const CATEGORY_INSTRUCTIONS: Record<CopyCategory, string> = {
+  // ── PAGO ──────────────────────────────────────────────────────────
+
   STATIC: `Você está criando copy para um ANÚNCIO ESTÁTICO (imagem única).
 Estrutura obrigatória:
 - HEADLINE (curta, impactante, até 8 palavras)
@@ -68,6 +74,59 @@ Estrutura obrigatória:
 - CTA: Link/botão + urgência se aplicável
 - ASSINATURA: Tom humano
 Escreva como para um amigo. Nada corporativo.`,
+
+  // ── GOOGLE ADS ────────────────────────────────────────────────────
+
+  GOOGLE_RSA: `Você está criando copy para um ANÚNCIO DE PESQUISA RESPONSIVO (RSA) do Google Ads.
+Estrutura obrigatória — gere o conjunto completo para cada opção:
+
+HEADLINES (títulos):
+- Gere 10 a 15 títulos
+- Cada título: máx 30 caracteres (incluindo espaços)
+- Varie os ângulos: palavra-chave principal, benefício, urgência, CTA, diferencial, prova social
+- Numere cada título: H1, H2, H3...
+
+DESCRIPTIONS (descrições):
+- Gere 4 descrições
+- Cada descrição: máx 90 caracteres (incluindo espaços)
+- Inclua benefício claro + CTA em cada uma
+- Numere: D1, D2, D3, D4
+
+Regras críticas do Google Ads:
+- Não use pontuação no final de títulos
+- Não repita a mesma palavra-chave em mais de 3 títulos seguidos
+- Não use todas as letras maiúsculas (ALL CAPS)
+- Não inclua preços ou promoções com validade específica
+- Cada texto deve funcionar isolado, pois o Google combina automaticamente`,
+
+  GOOGLE_DISPLAY: `Você está criando copy para ANÚNCIOS DISPLAY / DEMAND GEN do Google.
+Estrutura obrigatória para cada opção:
+
+HEADLINE CURTO (até 30 chars): frase de impacto para banner pequeno
+HEADLINE LONGO (até 90 chars): versão expandida com benefício
+DESCRIÇÃO (até 90 chars): complemento com CTA
+CALL TO ACTION: texto do botão (máx 15 chars, ex: Saiba mais, Compre agora, Agende já)
+
+Crie versões para diferentes tamanhos de banner (mencione se o texto é para formato pequeno, médio ou grande).
+Tom: visual + direto. O texto compete com a imagem, não pode ser longo.`,
+
+  GOOGLE_EXTENSIONS: `Você está criando EXTENSÕES DE ANÚNCIO para Google Ads.
+Gere os três tipos abaixo para cada opção:
+
+SITELINKS (4 links adicionais):
+- Texto do link: máx 25 chars
+- Descrição linha 1: máx 35 chars
+- Descrição linha 2: máx 35 chars
+- Formato: [Texto do link] / [Desc 1] / [Desc 2]
+
+CALLOUTS (frases de destaque):
+- Gere 8 callouts
+- Cada um: máx 25 chars
+- São frases curtas que destacam benefícios: "Frete grátis", "Atendimento 24h", "Garantia de 30 dias"
+
+STRUCTURED SNIPPETS (snippets estruturados):
+- Escolha o tipo mais adequado (Serviços, Características, Marcas, Tipos, etc.)
+- Gere 6-8 itens de até 25 chars cada`,
 
   // ── ORGÂNICO ──────────────────────────────────────────────────────
 
@@ -139,14 +198,25 @@ export function buildCopyPrompt(params: {
   focus: string
   niche: string | null
   additionalContext?: string
+  quantity?: number
 }) {
-  const { category, framework, funnelStage, offer, focus, niche, additionalContext } = params
+  const { category, framework, funnelStage, offer, focus, niche, additionalContext, quantity = 3 } = params
 
   const funnelMap: Record<string, string> = {
     TOFU: "público frio — não sabe sobre a marca, foco em problema/dor/desejo",
     MOFU: "público morno — já conhece o problema, foco em solução e diferencial",
     BOFU: "público quente — já conhece a solução, foco em oferta, urgência e conversão",
   }
+
+  // Build array template for variable quantity
+  const optionsTemplate = Array.from({ length: quantity }, (_, i) => {
+    const scores = [85, 75, 65, 55, 45]
+    return `    {
+      "content": "...(copy completa formatada)...",
+      "score": ${scores[i] ?? 60},
+      "reasoning": "Por que esta opção tem potencial de conversão (1-2 frases)"
+    }`
+  }).join(",\n")
 
   return `Você é um especialista em copywriting de performance digital da V4 Company — agência de marketing data-driven.
 Sua missão é criar copies que geram resultado real: cliques, leads, vendas.
@@ -186,40 +256,16 @@ Substituições: crucial → decisivo / importante | fundamental → básico / o
 - Frases com menos de 6 palavras em sequência → máx. 3 seguidas, depois junte num raciocínio completo
 
 **Gerúndio em cascata: proibido.**
-❌ "evidenciando a importância, demonstrando como, reforçando a necessidade de"
-✓ Quebre em frases separadas.
-
 **Negrito: só em termos técnicos centrais ou passos numerados.** Nunca em frases inteiras.
-
 **Títulos: sentence case.** Só primeira palavra em maiúscula, exceto nomes próprios.
-❌ "Estratégias De Posicionamento Para Freelancers" ✓ "Estratégias de posicionamento para freelancers"
-
-**Tom com personalidade:** Não relate fatos de forma neutra. Tenha opinião. Use primeira pessoa quando couber. Varie o ritmo: frases curtas pra pontos diretos, frases longas pra desenvolver raciocínio.
-
-**Cena, não narração:** Quando descrever situações reais, coloque a voz do personagem com aspas ou pensamentos. Evite paráfrase fria de fora.
-
-**Profundidade obrigatória:** Humanizar não é resumir. Se a copy tem um mecanismo, mantenha o mecanismo. Só troque o invólucro.
+**Tom com personalidade:** Tenha opinião. Varie o ritmo. Profundidade obrigatória.
 
 ## OUTPUT OBRIGATÓRIO
-Gere EXATAMENTE 3 opções de copy seguindo o JSON abaixo. Não escreva nada fora do JSON.
+Gere EXATAMENTE ${quantity} ${quantity === 1 ? "opção" : "opções"} de copy seguindo o JSON abaixo. Não escreva nada fora do JSON.
 
 {
   "options": [
-    {
-      "content": "...(copy completa formatada)...",
-      "score": 82,
-      "reasoning": "Por que esta opção tem potencial de conversão (1-2 frases)"
-    },
-    {
-      "content": "...",
-      "score": 75,
-      "reasoning": "..."
-    },
-    {
-      "content": "...",
-      "score": 68,
-      "reasoning": "..."
-    }
+${optionsTemplate}
   ]
 }
 
