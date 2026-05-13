@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { toast } from "sonner"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -73,6 +74,8 @@ export function CopiesTab({
   setCopies: (fn: (prev: Copy[]) => Copy[]) => void
   userRole: string
 }) {
+  const router = useRouter()
+
   const [showGenerator, setShowGenerator] = useState(false)
   const [category, setCategory] = useState("")
   const [funnelStage, setFunnelStage] = useState("TOFU")
@@ -122,6 +125,7 @@ export function CopiesTab({
       setAdditionalContext("")
       setFrameworkWarning(null)
       toast.success("3 opções de copy geradas!")
+      router.refresh() // invalida o cache do router para garantir persistência
     } catch {
       toast.error("Erro de conexão")
     } finally {

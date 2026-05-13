@@ -1,4 +1,4 @@
-"use server"
+export const dynamic = "force-dynamic"
 
 import { getSystemUser } from "@/lib/get-user"
 import { prisma } from "@/lib/prisma"
