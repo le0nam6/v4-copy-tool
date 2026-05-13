@@ -1,10 +1,19 @@
 export type CopyCategory =
+  // Tráfego Pago
   | "STATIC"
   | "CAROUSEL"
   | "AI_VIDEO_SCRIPT"
   | "RECORDED_VIDEO_SCRIPT"
   | "LANDING_PAGE"
   | "EMAIL_MARKETING"
+  // Tráfego Orgânico
+  | "FEED_POST"
+  | "STORIES"
+  | "REELS_SCRIPT"
+  | "LINKEDIN_POST"
+  | "SEO_ARTICLE"
+  | "THREAD"
+  | "WHATSAPP"
 
 const CATEGORY_INSTRUCTIONS: Record<CopyCategory, string> = {
   STATIC: `Você está criando copy para um ANÚNCIO ESTÁTICO (imagem única).
@@ -59,6 +68,67 @@ Estrutura obrigatória:
 - CTA: Link/botão + urgência se aplicável
 - ASSINATURA: Tom humano
 Escreva como para um amigo. Nada corporativo.`,
+
+  // ── ORGÂNICO ──────────────────────────────────────────────────────
+
+  FEED_POST: `Você está criando uma LEGENDA DE POST DE FEED (Instagram/Facebook).
+Estrutura obrigatória:
+- PRIMEIRA LINHA: Frase de abertura que prende antes do "ver mais" (até 125 chars, sem cortar no meio)
+- CORPO: Desenvolvimento do conteúdo (3-5 parágrafos curtos com quebras de linha)
+- CTA: Pergunta, convite de comentário, ou direcionamento para o link na bio
+- HASHTAGS: Bloco separado com 5-10 hashtags relevantes ao nicho
+Tom: conteúdo que gera valor, engajamento e identificação. Não é anúncio, é conversa.`,
+
+  STORIES: `Você está criando uma SEQUÊNCIA DE STORIES (Instagram/Facebook).
+Estrutura obrigatória:
+- STORY 1 — GANCHO: Pergunta, afirmação provocativa ou dado que para o dedo
+- STORY 2-4 — DESENVOLVIMENTO: Um ponto por story, texto curto (máx 2 linhas por tela)
+- STORY FINAL — CTA: Ação clara (link, resposta, DM, swipe up)
+Para cada story: indique o TEXTO DA TELA e o ELEMENTO VISUAL sugerido (enquete, caixa de pergunta, gif, imagem).
+Máx 7 stories na sequência.`,
+
+  REELS_SCRIPT: `Você está criando um SCRIPT PARA REELS/TIKTOK (vídeo orgânico curto).
+Estrutura obrigatória:
+- HOOK (0-3s): Primeira frase dita ou texto na tela — deve prender em menos de 3 segundos
+- DESENVOLVIMENTO (3-25s): Conteúdo de valor em ritmo rápido, frases curtas
+- VIRADA/PUNCHLINE (25-40s): Insight, resultado ou momento de identificação
+- CTA (últimos 3s): Salvar, seguir, comentar ou visitar perfil
+Indique [CORTE], [B-ROLL], [TEXTO NA TELA] e [VOZ] para cada bloco.
+Linguagem dinâmica, ritmo de fala real, sem introduções longas.`,
+
+  LINKEDIN_POST: `Você está criando um POST PARA LINKEDIN.
+Estrutura obrigatória:
+- LINHA DE ABERTURA: Frase que force o "ver mais" (polêmica, dado, história ou insight)
+- CORPO: 3-6 parágrafos curtos com quebras de linha entre cada um
+- INSIGHT CENTRAL: O ponto de vista único que justifica o post
+- CTA: Pergunta que incentiva comentários ou pedido de conexão
+Tom: profissional mas humano. Opinião clara. Não é press release corporativo.
+Use espaçamento generoso — paredes de texto não funcionam no LinkedIn.`,
+
+  SEO_ARTICLE: `Você está criando um ARTIGO PARA BLOG/SEO.
+Estrutura obrigatória:
+- TÍTULO SEO: Inclua a palavra-chave principal de forma natural (máx 60 chars)
+- META DESCRIPTION: 150-160 chars com palavra-chave e CTA implícito
+- INTRODUÇÃO: Valide o problema, contextualize e antecipe o que o leitor vai aprender (3-4 parágrafos)
+- H2 SEÇÕES (3-5): Cada seção com subtítulo H2, 2-4 parágrafos e exemplos concretos
+- CONCLUSÃO: Resumo do aprendizado + CTA (comentário, download, contato)
+Linguagem clara e direta. Parágrafos curtos. Sem jargão desnecessário.`,
+
+  THREAD: `Você está criando uma THREAD (X/Twitter ou LinkedIn).
+Estrutura obrigatória:
+- TWEET 1 — GANCHO: Promessa clara do que a thread vai revelar (máx 280 chars)
+- TWEETS 2-8 — DESENVOLVIMENTO: Um ponto por tweet, numerados. Dados, exemplos ou passos.
+- TWEET FINAL — CTA: Pedido de retweet/compartilhamento + pergunta ou oferta
+Cada tweet deve ser independente e fazer sentido sozinho, mas criar curiosidade pelo próximo.
+Indique o número de cada tweet. Máx 10 tweets.`,
+
+  WHATSAPP: `Você está criando uma MENSAGEM DE WHATSAPP (broadcast ou sequência de nutrição).
+Estrutura obrigatória:
+- ABERTURA: Frase pessoal e direta (como se fosse de uma pessoa, não de uma empresa)
+- CORPO: Mensagem curta — máx 5 linhas no WhatsApp (sem paredes de texto)
+- CTA: Ação específica e fácil (responder, clicar, agendar)
+Formate com quebras de linha estratégicas e use *negrito* só para termos centrais.
+Tom: conversa de 1 para 1. Nada de "prezado cliente" ou linguagem formal.`,
 }
 
 export function buildCopyPrompt(params: {

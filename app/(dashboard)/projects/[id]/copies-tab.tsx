@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -18,7 +18,7 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-const CATEGORIES = [
+const CATEGORIES_PAID = [
   { value: "STATIC", label: "Estático (imagem)" },
   { value: "CAROUSEL", label: "Carrossel" },
   { value: "AI_VIDEO_SCRIPT", label: "Script Vídeo IA" },
@@ -27,6 +27,18 @@ const CATEGORIES = [
   { value: "EMAIL_MARKETING", label: "Email Marketing" },
 ]
 
+const CATEGORIES_ORGANIC = [
+  { value: "FEED_POST", label: "Post de Feed" },
+  { value: "STORIES", label: "Stories" },
+  { value: "REELS_SCRIPT", label: "Script Reels/TikTok" },
+  { value: "LINKEDIN_POST", label: "Post LinkedIn" },
+  { value: "SEO_ARTICLE", label: "Artigo SEO/Blog" },
+  { value: "THREAD", label: "Thread (X/LinkedIn)" },
+  { value: "WHATSAPP", label: "Mensagem WhatsApp" },
+]
+
+const ALL_CATEGORIES = [...CATEGORIES_PAID, ...CATEGORIES_ORGANIC]
+
 const FUNNEL_STAGES = [
   { value: "TOFU", label: "TOFU — Topo" },
   { value: "MOFU", label: "MOFU — Meio" },
@@ -34,12 +46,21 @@ const FUNNEL_STAGES = [
 ]
 
 const FRAMEWORKS: Record<string, string[]> = {
+  // Pago
   STATIC: ["AIDA", "PAS", "FAB", "Before-After-Bridge", "Hook-Story-Offer"],
   CAROUSEL: ["Educar-Engajar-Converter", "Problema-Agitação-Solução", "Lista de Benefícios", "Storytelling"],
   AI_VIDEO_SCRIPT: ["Hook-Problema-Solução-CTA", "VSL Clássico", "Testimonial-Proof-Offer", "Emotional Story"],
   RECORDED_VIDEO_SCRIPT: ["Hook-Problema-Solução-CTA", "VSL Clássico", "Talking Head Estruturado"],
   LANDING_PAGE: ["AIDA", "Headline-Subheadline-Benefícios-Prova-CTA", "StoryBrand", "Long Form Sales Page"],
   EMAIL_MARKETING: ["Soap Opera Sequence", "Daily Email", "Broadcast Simples", "Segmentação + Oferta"],
+  // Orgânico
+  FEED_POST: ["Educativo", "Storytelling", "Opinião/Posicionamento", "Bastidores", "Antes e Depois"],
+  STORIES: ["Engajamento (enquete/pergunta)", "Teaser de Conteúdo", "Sequência de Dica", "Bastidores"],
+  REELS_SCRIPT: ["Hook-Dica-CTA", "Storytelling Rápido", "Antes e Depois", "Tutorial em Passos", "Tendência/Trend"],
+  LINKEDIN_POST: ["Lição Aprendida", "Opinião Contrária", "Case/Resultado", "Storytelling Profissional", "Lista de Insights"],
+  SEO_ARTICLE: ["Listicle", "How-To (Passo a Passo)", "Pilar de Conteúdo", "Comparativo", "Resposta Direta (FAQ)"],
+  THREAD: ["Receita/Framework", "Erros Comuns", "Como Eu Fiz X", "Tese + Provas", "Desmistificando"],
+  WHATSAPP: ["Broadcast de Oferta", "Nutrição de Lead", "Reativação", "Sequência de Boas-Vindas"],
 }
 
 const STATUS_CONFIG = {
@@ -194,7 +215,14 @@ export function CopiesTab({
                 <Select value={category} onValueChange={(v) => { setCategory(v ?? ""); setFramework(""); setFrameworkWarning(null) }}>
                   <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
                   <SelectContent>
-                    {CATEGORIES.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
+                    <SelectGroup>
+                      <SelectLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wide px-2 py-1">Tráfego Pago</SelectLabel>
+                      {CATEGORIES_PAID.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
+                    </SelectGroup>
+                    <SelectGroup>
+                      <SelectLabel className="text-xs font-semibold text-muted-foreground uppercase tracking-wide px-2 py-1 mt-1">Tráfego Orgânico</SelectLabel>
+                      {CATEGORIES_ORGANIC.map((c) => <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>)}
+                    </SelectGroup>
                   </SelectContent>
                 </Select>
               </div>
@@ -293,7 +321,7 @@ export function CopiesTab({
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-medium text-sm">{copy.title}</span>
-                        <Badge variant="outline" className="text-xs">{CATEGORIES.find(c => c.value === copy.category)?.label ?? copy.category}</Badge>
+                        <Badge variant="outline" className="text-xs">{ALL_CATEGORIES.find(c => c.value === copy.category)?.label ?? copy.category}</Badge>
                         <Badge variant="outline" className="text-xs">{copy.funnelStage}</Badge>
                         {copy.framework && <Badge variant="outline" className="text-xs">{copy.framework}</Badge>}
                         <Badge variant={statusConf.color as "default" | "secondary" | "outline" | "destructive"} className="text-xs flex items-center gap-1">
