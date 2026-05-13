@@ -4,14 +4,15 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Separator } from "@/components/ui/separator"
-import { LayoutDashboard, FolderOpen, ChevronRight } from "lucide-react"
+import { LayoutDashboard, FolderOpen, CheckSquare, ChevronRight } from "lucide-react"
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/projects", label: "Projetos", icon: FolderOpen },
+  { href: "/approvals", label: "Aprovações", icon: CheckSquare },
 ]
 
-export function Sidebar() {
+export function Sidebar({ pendingApprovals = 0 }: { pendingApprovals?: number }) {
   const pathname = usePathname()
 
   return (
@@ -26,6 +27,7 @@ export function Sidebar() {
       <nav className="flex-1 px-3 py-4 space-y-1">
         {navItems.map(({ href, label, icon: Icon }) => {
           const active = pathname === href || (href !== "/dashboard" && pathname.startsWith(href))
+          const isApprovals = href === "/approvals"
           return (
             <Link
               key={href}
@@ -39,7 +41,17 @@ export function Sidebar() {
             >
               <Icon className="h-4 w-4" />
               {label}
-              {active && <ChevronRight className="h-3 w-3 ml-auto" />}
+              {isApprovals && pendingApprovals > 0 && !active && (
+                <span className="ml-auto text-xs font-bold bg-primary text-primary-foreground rounded-full px-1.5 py-0.5 leading-none">
+                  {pendingApprovals}
+                </span>
+              )}
+              {active && !isApprovals && <ChevronRight className="h-3 w-3 ml-auto" />}
+              {active && isApprovals && pendingApprovals > 0 && (
+                <span className="ml-auto text-xs font-bold bg-primary-foreground/20 text-primary-foreground rounded-full px-1.5 py-0.5 leading-none">
+                  {pendingApprovals}
+                </span>
+              )}
             </Link>
           )
         })}
