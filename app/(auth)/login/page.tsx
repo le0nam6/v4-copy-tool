@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { Suspense, useState } from "react"
 import { signIn } from "next-auth/react"
 import { useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
@@ -12,10 +12,19 @@ const ERROR_MESSAGES: Record<string, string> = {
   Default: "Não foi possível entrar. Tente novamente.",
 }
 
-export default function LoginPage() {
+function LoginError() {
   const searchParams = useSearchParams()
-  const [loading, setLoading] = useState(false)
   const errorCode = searchParams.get("error")
+  if (!errorCode) return null
+  return (
+    <div className="text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-lg px-3 py-2">
+      {ERROR_MESSAGES[errorCode] ?? ERROR_MESSAGES.Default}
+    </div>
+  )
+}
+
+export default function LoginPage() {
+  const [loading, setLoading] = useState(false)
 
   async function handleGoogleSignIn() {
     setLoading(true)
@@ -29,11 +38,9 @@ export default function LoginPage() {
         <CardDescription>Acesse com sua conta Google da V4 Company</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {errorCode && (
-          <div className="text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-lg px-3 py-2">
-            {ERROR_MESSAGES[errorCode] ?? ERROR_MESSAGES.Default}
-          </div>
-        )}
+        <Suspense fallback={null}>
+          <LoginError />
+        </Suspense>
 
         <Button
           onClick={handleGoogleSignIn}
