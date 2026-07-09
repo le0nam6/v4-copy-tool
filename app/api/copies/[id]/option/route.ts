@@ -1,9 +1,15 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { requireUser } from "@/lib/require-user"
+import { getSystemUser } from "@/lib/get-user"
 
 type CopyOption = { content: string; score: number; reasoning: string }
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireUser()
+  if (auth instanceof NextResponse) return auth
+  const user = await getSystemUser()
+
   const { id } = await params
   const { optionIndex, content } = await req.json()
 
@@ -11,7 +17,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({ error: "optionIndex e content são obrigatórios" }, { status: 400 })
   }
 
-  const copy = await prisma.copy.findUnique({ where: { id } })
+  const copy = await prisma.copy.findFirst({ where: { id, project: { userId: user.id } } })
   if (!copy) return NextResponse.json({ error: "Copy não encontrada" }, { status: 404 })
 
   const options: CopyOption[] = JSON.parse(copy.options)

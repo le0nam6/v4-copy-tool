@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { requireUser } from "@/lib/require-user"
+import { getSystemUser } from "@/lib/get-user"
+import { checkRateLimit } from "@/lib/rate-limit"
 import Anthropic from "@anthropic-ai/sdk"
 import { buildChatSystemPrompt } from "@/lib/copy-prompts"
 import { retrieveRelevantPreferences } from "@/lib/rag"
@@ -7,7 +10,15 @@ import { retrieveRelevantPreferences } from "@/lib/rag"
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireUser()
+  if (auth instanceof NextResponse) return auth
+  const user = await getSystemUser()
+
   const { id: chatId } = await params
+
+  // Só mensagens de chats do workspace
+  const chat = await prisma.chat.findFirst({ where: { id: chatId, userId: user.id }, select: { id: true } })
+  if (!chat) return NextResponse.json({ error: "Chat não encontrado" }, { status: 404 })
 
   const messages = await prisma.message.findMany({
     where: { chatId },
@@ -18,6 +29,14 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 }
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireUser()
+  if (auth instanceof NextResponse) return auth
+
+  const limited = checkRateLimit(`chat:${auth.email}`, { limit: 30, windowMs: 60_000 })
+  if (limited) return limited
+
+  const user = await getSystemUser()
+
   const { id: chatId } = await params
   const { content } = await req.json()
 
@@ -25,9 +44,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     return NextResponse.json({ error: "Mensagem vazia" }, { status: 400 })
   }
 
-  // Fetch chat + project
-  const chat = await prisma.chat.findUnique({
-    where: { id: chatId },
+  // Fetch chat + project (escopo por dono do workspace)
+  const chat = await prisma.chat.findFirst({
+    where: { id: chatId, userId: user.id },
     include: { project: true },
   })
   if (!chat) return NextResponse.json({ error: "Chat não encontrado" }, { status: 404 })

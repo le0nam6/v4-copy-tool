@@ -5,7 +5,9 @@ import { Pool } from "pg"
 function createPrismaClient() {
   const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
-    ssl: { rejectUnauthorized: false },
+    // Neon usa certificados de CA pública (Let's Encrypt) — valida a cadeia
+    // completa contra o bundle padrão do sistema (protege contra MITM).
+    ssl: { rejectUnauthorized: true },
   })
   const adapter = new PrismaPg(pool)
   return new PrismaClient({ adapter, log: ["error"] })

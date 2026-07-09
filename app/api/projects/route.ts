@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server"
 import { getSystemUser } from "@/lib/get-user"
+import { requireUser } from "@/lib/require-user"
 import { prisma } from "@/lib/prisma"
+import { validateUpload, MAX_TRANSCRIPTS } from "@/lib/upload-limits"
 
 export async function GET() {
+  const auth = await requireUser()
+  if (auth instanceof NextResponse) return auth
   const user = await getSystemUser()
 
   const projects = await prisma.project.findMany({
@@ -14,6 +18,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
+  const auth = await requireUser()
+  if (auth instanceof NextResponse) return auth
   const user = await getSystemUser()
 
   try {
@@ -26,7 +32,25 @@ export async function POST(req: Request) {
     const focusExtra = (formData.get("focusExtra") as string) || ""
     const offer = formData.get("offer") as string
 
+    if (!name?.trim() || !clientName?.trim() || !focus?.trim() || !offer?.trim()) {
+      return NextResponse.json({ error: "Campos obrigatórios ausentes" }, { status: 400 })
+    }
+
     const focusFull = focusExtra ? `${focus}\n\nDetalhes: ${focusExtra}` : focus
+
+    // Valida uploads ANTES de criar o projeto
+    const csvFile = formData.get("csv") as File | null
+    if (csvFile && csvFile.size > 0) {
+      const err = validateUpload(csvFile, "csv")
+      if (err) return NextResponse.json({ error: err }, { status: 400 })
+    }
+    const transcriptFiles = (formData.getAll("transcripts") as File[])
+      .filter((f) => f && f.size > 0)
+      .slice(0, MAX_TRANSCRIPTS)
+    for (const file of transcriptFiles) {
+      const err = validateUpload(file, "transcript")
+      if (err) return NextResponse.json({ error: err }, { status: 400 })
+    }
 
     const project = await prisma.project.create({
       data: {
@@ -41,30 +65,16 @@ export async function POST(req: Request) {
     })
 
     // Vercel é serverless — sem filesystem. Conteúdo dos arquivos vai direto pro DB.
-    const csvFile = formData.get("csv") as File | null
     if (csvFile && csvFile.size > 0) {
       const content = await csvFile.text()
       await prisma.projectFile.create({
-        data: {
-          name: csvFile.name,
-          type: "CAMPAIGN_CSV",
-          content,
-          projectId: project.id,
-        },
+        data: { name: csvFile.name, type: "CAMPAIGN_CSV", content, projectId: project.id },
       })
     }
-
-    const transcriptFiles = formData.getAll("transcripts") as File[]
-    for (const file of transcriptFiles.slice(0, 5)) {
-      if (file.size === 0) continue
+    for (const file of transcriptFiles) {
       const content = await file.text()
       await prisma.projectFile.create({
-        data: {
-          name: file.name,
-          type: "CHECKIN_TRANSCRIPT",
-          content,
-          projectId: project.id,
-        },
+        data: { name: file.name, type: "CHECKIN_TRANSCRIPT", content, projectId: project.id },
       })
     }
 

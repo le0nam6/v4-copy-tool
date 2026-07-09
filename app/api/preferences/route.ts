@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server"
 import { getSystemUser } from "@/lib/get-user"
+import { requireUser } from "@/lib/require-user"
+import { checkRateLimit } from "@/lib/rate-limit"
 import { addPreference, listPreferences } from "@/lib/rag"
 
 export async function GET(req: Request) {
+  const auth = await requireUser()
+  if (auth instanceof NextResponse) return auth
   const user = await getSystemUser()
   const { searchParams } = new URL(req.url)
   const projectId = searchParams.get("projectId")
@@ -11,6 +15,12 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const auth = await requireUser()
+  if (auth instanceof NextResponse) return auth
+
+  const limited = checkRateLimit(`prefs:${auth.email}`, { limit: 30, windowMs: 60_000 })
+  if (limited) return limited
+
   const user = await getSystemUser()
   const { content, projectId } = await req.json()
 

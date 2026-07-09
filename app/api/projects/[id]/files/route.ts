@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server"
 import { getSystemUser } from "@/lib/get-user"
+import { requireUser } from "@/lib/require-user"
 import { prisma } from "@/lib/prisma"
+import { validateUpload, MAX_TRANSCRIPTS } from "@/lib/upload-limits"
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireUser()
+  if (auth instanceof NextResponse) return auth
   const user = await getSystemUser()
   const { id: projectId } = await params
 
@@ -14,6 +18,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const csvFile = formData.get("csv") as File | null
   if (csvFile && csvFile.size > 0) {
+    const err = validateUpload(csvFile, "csv")
+    if (err) return NextResponse.json({ error: err }, { status: 400 })
     const content = await csvFile.text()
     const file = await prisma.projectFile.create({
       data: { name: csvFile.name, type: "CAMPAIGN_CSV", content, projectId },
@@ -21,9 +27,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     created.push(file)
   }
 
-  const transcriptFiles = formData.getAll("transcripts") as File[]
-  for (const f of transcriptFiles.slice(0, 10)) {
-    if (!f || f.size === 0) continue
+  const transcriptFiles = (formData.getAll("transcripts") as File[])
+    .filter((f) => f && f.size > 0)
+    .slice(0, MAX_TRANSCRIPTS)
+  for (const f of transcriptFiles) {
+    const err = validateUpload(f, "transcript")
+    if (err) return NextResponse.json({ error: err }, { status: 400 })
     const content = await f.text()
     const file = await prisma.projectFile.create({
       data: { name: f.name, type: "CHECKIN_TRANSCRIPT", content, projectId },
@@ -39,6 +48,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 }
 
 export async function DELETE(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireUser()
+  if (auth instanceof NextResponse) return auth
   const user = await getSystemUser()
   const { id: projectId } = await params
   const { fileId } = await req.json()

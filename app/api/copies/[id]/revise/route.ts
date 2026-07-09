@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
+import { requireUser } from "@/lib/require-user"
 import { getSystemUser } from "@/lib/get-user"
+import { checkRateLimit } from "@/lib/rate-limit"
 import Anthropic from "@anthropic-ai/sdk"
 import { buildRevisionPrompt, type CopyCategory } from "@/lib/copy-prompts"
 import { retrieveRelevantPreferences } from "@/lib/rag"
@@ -10,7 +12,14 @@ const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 type CopyOption = { content: string; score: number; reasoning: string }
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireUser()
+  if (auth instanceof NextResponse) return auth
+
+  const limited = checkRateLimit(`revise:${auth.email}`, { limit: 30, windowMs: 60_000 })
+  if (limited) return limited
+
   const user = await getSystemUser()
+
   const { id } = await params
   const { optionIndex, currentContent, feedback } = await req.json()
 
@@ -18,8 +27,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     return NextResponse.json({ error: "optionIndex, currentContent e feedback são obrigatórios" }, { status: 400 })
   }
 
-  const copy = await prisma.copy.findUnique({
-    where: { id },
+  const copy = await prisma.copy.findFirst({
+    where: { id, project: { userId: user.id } },
     include: { project: true },
   })
   if (!copy) return NextResponse.json({ error: "Copy não encontrada" }, { status: 404 })

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server"
 import { getSystemUser } from "@/lib/get-user"
+import { requireUser } from "@/lib/require-user"
+import { checkRateLimit } from "@/lib/rate-limit"
 import { prisma } from "@/lib/prisma"
 import Anthropic from "@anthropic-ai/sdk"
 import { buildCopyPrompt, type CopyCategory } from "@/lib/copy-prompts"
@@ -102,6 +104,13 @@ const CATEGORY_TITLES: Record<string, string> = {
 }
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireUser()
+  if (auth instanceof NextResponse) return auth
+
+  // Geração de IA é cara — limita rajadas por usuário
+  const limited = checkRateLimit(`copies:${auth.email}`, { limit: 20, windowMs: 60_000 })
+  if (limited) return limited
+
   const user = await getSystemUser()
   const { id: projectId } = await params
 
@@ -187,6 +196,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 }
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const auth = await requireUser()
+  if (auth instanceof NextResponse) return auth
   const user = await getSystemUser()
   const { id: projectId } = await params
 
