@@ -118,6 +118,55 @@
   --sidebar-ring: oklch(0.55 0.22 27);
 }
 
+@layer utilities {
+  /* Stroke em degradê laranja → vermelho (estilo netdeal), funciona sobre qualquer fundo */
+  .stroke-gradient {
+    position: relative;
+  }
+  .stroke-gradient::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, #ff7a2f 0%, #e50914 55%, #8f0509 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.45;
+    transition: opacity 0.25s ease;
+  }
+  .stroke-gradient:hover::before {
+    opacity: 1;
+  }
+
+  /* Botão com preenchimento em degradê laranja → vermelho */
+  .btn-gradient {
+    background: linear-gradient(90deg, #ff6a2f 0%, #e50914 100%);
+    color: #fff;
+    transition: filter 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .btn-gradient:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 4px 18px rgba(229, 9, 20, 0.4);
+  }
+
+  /* Fundo hero vermelho profundo (login) */
+  .bg-v4-hero {
+    background:
+      radial-gradient(80% 90% at 70% 110%, rgba(255, 90, 40, 0.55) 0%, rgba(180, 10, 16, 0) 60%),
+      radial-gradient(60% 60% at 20% 0%, rgba(255, 60, 40, 0.35) 0%, rgba(120, 5, 10, 0) 55%),
+      linear-gradient(135deg, #b00b12 0%, #8f0509 45%, #5a0407 100%);
+  }
+
+  /* Topbar em degradê vermelho escuro */
+  .bg-v4-bar {
+    background: linear-gradient(90deg, #1c0202 0%, #3a0607 55%, #5c0a0c 100%);
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

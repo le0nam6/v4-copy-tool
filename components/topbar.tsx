@@ -2,10 +2,10 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { useSession, signOut } from "next-auth/react"
 import { cn } from "@/lib/utils"
+import { Logo } from "@/components/logo"
 import { LayoutDashboard, FolderOpen, CheckSquare, ChevronDown, User, Sparkles, LogOut } from "lucide-react"
 import {
   DropdownMenu,
@@ -42,20 +42,12 @@ export function Topbar({ pendingApprovals = 0 }: { pendingApprovals?: number }) 
 
   return (
     <>
-      <header className="sticky top-0 z-40 flex items-center h-16 px-6 gap-6 bg-sidebar text-sidebar-foreground border-b border-sidebar-border animate-in fade-in slide-in-from-top-4 duration-500">
-        <Link href="/dashboard" className="flex items-center gap-2.5 shrink-0 group">
-          <Image
-            src="/v4-logo.svg"
-            alt="AuraCopy"
-            width={28}
-            height={28}
-            className="h-6 w-auto shrink-0 drop-shadow-[0_0_10px_rgba(229,9,20,0.35)] transition-transform duration-300 group-hover:scale-110"
-            priority
-          />
-          <span className="text-lg font-bold text-sidebar-foreground tracking-tight">AuraCopy</span>
+      <header className="sticky top-0 z-40 flex items-center h-16 px-6 gap-6 bg-v4-bar text-sidebar-foreground border-b border-white/10 animate-in fade-in slide-in-from-top-4 duration-500">
+        <Link href="/dashboard" className="shrink-0 group transition-transform duration-300 hover:scale-[1.03]">
+          <Logo iconClassName="h-6 drop-shadow-[0_0_12px_rgba(255,120,50,0.45)]" textClassName="text-lg" />
         </Link>
 
-        <div className="h-6 w-px bg-sidebar-border shrink-0" />
+        <div className="h-6 w-px bg-white/15 shrink-0" />
 
         <nav className="flex items-center gap-1 flex-1">
           {navItems.map(({ href, label, icon: Icon }) => {
@@ -68,8 +60,8 @@ export function Topbar({ pendingApprovals = 0 }: { pendingApprovals?: number }) 
                 className={cn(
                   "group relative flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-all duration-200",
                   active
-                    ? "bg-primary text-primary-foreground shadow-[0_2px_12px_rgba(229,9,20,0.35)]"
-                    : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground hover:-translate-y-0.5"
+                    ? "btn-gradient shadow-[0_2px_14px_rgba(255,106,47,0.4)]"
+                    : "text-sidebar-foreground hover:bg-white/10 hover:-translate-y-0.5"
                 )}
               >
                 <Icon className={cn("h-4 w-4 transition-transform duration-200", !active && "group-hover:scale-110")} />

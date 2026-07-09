@@ -22,7 +22,7 @@ export default async function ProjectsPage() {
           <h1 className="text-2xl font-bold">Projetos</h1>
           <p className="text-muted-foreground mt-1">{projects.length} projeto{projects.length !== 1 ? "s" : ""} no total</p>
         </div>
-        <Link href="/projects/new" className="inline-flex items-center gap-2 h-8 px-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium transition-all duration-200 hover:bg-primary/85 hover:shadow-[0_4px_16px_rgba(229,9,20,0.35)] hover:-translate-y-0.5 active:translate-y-0">
+        <Link href="/projects/new" className="btn-gradient inline-flex items-center gap-2 h-8 px-3 rounded-lg text-sm font-medium hover:-translate-y-0.5 active:translate-y-0">
           <Plus className="h-4 w-4" />
           Novo Projeto
         </Link>
@@ -35,7 +35,7 @@ export default async function ProjectsPage() {
           <p className="text-muted-foreground text-sm mt-2 max-w-sm">
             Crie seu primeiro projeto para começar a gerar copies com IA
           </p>
-          <Link href="/projects/new" className="inline-flex items-center gap-2 h-8 px-4 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/80 transition-colors mt-6">
+          <Link href="/projects/new" className="btn-gradient inline-flex items-center gap-2 h-8 px-4 rounded-lg text-sm font-medium mt-6">
             <Plus className="h-4 w-4" />
             Criar primeiro projeto
           </Link>

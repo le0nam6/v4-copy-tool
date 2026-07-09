@@ -38,7 +38,7 @@ export default async function DashboardPage() {
           <h1 className="text-2xl font-bold">Dashboard 👋</h1>
           <p className="text-muted-foreground mt-1">Veja o resumo dos seus projetos e copies</p>
         </div>
-        <Link href="/projects/new" className="inline-flex items-center gap-2 h-8 px-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium transition-all duration-200 hover:bg-primary/85 hover:shadow-[0_4px_16px_rgba(229,9,20,0.35)] hover:-translate-y-0.5 active:translate-y-0">
+        <Link href="/projects/new" className="btn-gradient inline-flex items-center gap-2 h-8 px-3 rounded-lg text-sm font-medium hover:-translate-y-0.5 active:translate-y-0">
           <Plus className="h-4 w-4" />
           Novo Projeto
         </Link>
