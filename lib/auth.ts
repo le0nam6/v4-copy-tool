@@ -1,37 +1,40 @@
 import { NextAuthOptions } from "next-auth"
-import CredentialsProvider from "next-auth/providers/credentials"
+import GoogleProvider from "next-auth/providers/google"
 import { prisma } from "@/lib/prisma"
-import bcrypt from "bcryptjs"
+
+const ALLOWED_EMAIL_DOMAIN = "v4company.com"
 
 export const authOptions: NextAuthOptions = {
   providers: [
-    CredentialsProvider({
-      name: "credentials",
-      credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" },
-      },
-      async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) return null
-
-        const user = await prisma.user.findUnique({
-          where: { email: credentials.email },
-        })
-
-        if (!user) return null
-
-        const valid = await bcrypt.compare(credentials.password, user.password)
-        if (!valid) return null
-
-        return { id: user.id, email: user.email, name: user.name, role: user.role }
-      },
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
     }),
   ],
   callbacks: {
+    async signIn({ account, profile }) {
+      if (account?.provider === "google") {
+        const email = profile?.email ?? ""
+        if (!email.toLowerCase().endsWith(`@${ALLOWED_EMAIL_DOMAIN}`)) {
+          return false
+        }
+      }
+      return true
+    },
     async jwt({ token, user }) {
-      if (user) {
-        token.id = user.id
-        token.role = (user as { role: string }).role
+      if (user?.email) {
+        const dbUser = await prisma.user.upsert({
+          where: { email: user.email },
+          update: { name: user.name ?? undefined },
+          create: {
+            email: user.email,
+            name: user.name ?? user.email,
+            password: "",
+            role: "ACCOUNT_MANAGER",
+          },
+        })
+        token.id = dbUser.id
+        token.role = dbUser.role
       }
       return token
     },

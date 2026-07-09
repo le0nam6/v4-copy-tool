@@ -4,6 +4,7 @@ import { useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname } from "next/navigation"
+import { useSession, signOut } from "next-auth/react"
 import { cn } from "@/lib/utils"
 import { LayoutDashboard, FolderOpen, CheckSquare, ChevronDown, User, Sparkles, LogOut } from "lucide-react"
 import {
@@ -26,8 +27,18 @@ const navItems = [
 
 export function Topbar({ pendingApprovals = 0 }: { pendingApprovals?: number }) {
   const pathname = usePathname()
+  const { data: session } = useSession()
   const [profileOpen, setProfileOpen] = useState(false)
   const [preferencesOpen, setPreferencesOpen] = useState(false)
+
+  const userName = session?.user?.name ?? "V4"
+  const userEmail = session?.user?.email ?? ""
+  const initials = userName
+    .split(" ")
+    .map((p) => p[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase()
 
   return (
     <>
@@ -83,11 +94,11 @@ export function Topbar({ pendingApprovals = 0 }: { pendingApprovals?: number }) 
         <DropdownMenu>
           <DropdownMenuTrigger className="flex items-center gap-2 shrink-0 px-2 py-1.5 rounded-md transition-colors hover:bg-sidebar-accent/50 outline-none">
             <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">
-              V4
+              {initials}
             </div>
             <div className="min-w-0 hidden sm:block text-left">
-              <p className="text-sm font-medium text-sidebar-foreground leading-tight">V4 Company</p>
-              <p className="text-xs text-sidebar-foreground/60 leading-tight">Admin</p>
+              <p className="text-sm font-medium text-sidebar-foreground leading-tight truncate max-w-[140px]">{userName}</p>
+              <p className="text-xs text-sidebar-foreground/60 leading-tight truncate max-w-[140px]">{userEmail}</p>
             </div>
             <ChevronDown className="h-3.5 w-3.5 text-sidebar-foreground/60 shrink-0" />
           </DropdownMenuTrigger>
@@ -104,7 +115,7 @@ export function Topbar({ pendingApprovals = 0 }: { pendingApprovals?: number }) 
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" render={<Link href="/login" />}>
+            <DropdownMenuItem variant="destructive" onClick={() => signOut({ callbackUrl: "/login" })}>
               <LogOut className="h-4 w-4" />
               Sair
             </DropdownMenuItem>
@@ -120,11 +131,11 @@ export function Topbar({ pendingApprovals = 0 }: { pendingApprovals?: number }) 
           </DialogHeader>
           <div className="flex items-center gap-3 py-2">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground text-sm font-bold shrink-0">
-              V4
+              {initials}
             </div>
             <div>
-              <p className="font-medium">V4 Admin</p>
-              <p className="text-sm text-muted-foreground">admin@v4company.com</p>
+              <p className="font-medium">{userName}</p>
+              <p className="text-sm text-muted-foreground">{userEmail}</p>
             </div>
           </div>
         </DialogContent>

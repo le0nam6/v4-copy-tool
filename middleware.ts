@@ -1,11 +1,11 @@
-import { NextResponse } from "next/server"
-import type { NextRequest } from "next/server"
+import { withAuth } from "next-auth/middleware"
 
-// Auth desativado temporariamente
-export async function middleware(_req: NextRequest) {
-  return NextResponse.next()
-}
+export default withAuth({
+  pages: {
+    signIn: "/login",
+  },
+})
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/projects/:path*", "/copies/:path*"],
+  matcher: ["/dashboard/:path*", "/projects/:path*", "/copies/:path*", "/approvals/:path*"],
 }
