@@ -24,7 +24,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="flex-1 p-8">
-      <div className="mb-6">
+      <div className="mb-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
         <div className="flex items-start justify-between gap-4">
           <div>
             <div className="flex items-center gap-3 mb-1">

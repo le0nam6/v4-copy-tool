@@ -20,6 +20,7 @@ import {
 import { cn } from "@/lib/utils"
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
+import { CopyEditor } from "@/components/copy-editor"
 
 /* ─── Dados de categorias ─────────────────────────────────────── */
 const CATEGORIES_PAID = [
@@ -646,12 +647,19 @@ export function CopiesTab({
                               <div className="text-xs text-muted-foreground bg-muted/30 px-3 py-2 rounded-md">
                                 <span className="font-medium">Score: {opt.score}%</span> — {opt.reasoning}
                               </div>
-                              <div className="relative">
-                                <div className="prose-sm max-w-none text-sm bg-muted/20 p-4 rounded-lg border [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
-                                  <MdContent content={opt.content} />
+                              <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                                <div className="relative">
+                                  <p className="text-xs font-medium text-muted-foreground mb-1.5">Gerado pela IA</p>
+                                  <div className="prose-sm max-w-none text-sm bg-muted/20 p-4 rounded-lg border [&>*:first-child]:mt-0 [&>*:last-child]:mb-0">
+                                    <MdContent content={opt.content} />
+                                  </div>
+                                  <div className="absolute top-7 right-2">
+                                    <CopyButton content={opt.content} />
+                                  </div>
                                 </div>
-                                <div className="absolute top-2 right-2">
-                                  <CopyButton content={opt.content} />
+                                <div>
+                                  <p className="text-xs font-medium text-muted-foreground mb-1.5">Editar e refinar</p>
+                                  <CopyEditor copyId={copy.id} optionIndex={i} initialContent={opt.content} />
                                 </div>
                               </div>
                             </div>

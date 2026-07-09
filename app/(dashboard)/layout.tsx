@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic"
 
-import { Sidebar } from "@/components/sidebar"
+import { Topbar } from "@/components/topbar"
 import { getSystemUser } from "@/lib/get-user"
 import { prisma } from "@/lib/prisma"
 
@@ -11,8 +11,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
   })
 
   return (
-    <div className="flex min-h-screen">
-      <Sidebar pendingApprovals={pendingCount} />
+    <div className="flex flex-col min-h-screen">
+      <Topbar pendingApprovals={pendingCount} />
       <main className="flex-1 flex flex-col overflow-hidden">
         {children}
       </main>

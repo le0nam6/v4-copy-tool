@@ -3,6 +3,7 @@ import { getSystemUser } from "@/lib/get-user"
 import { prisma } from "@/lib/prisma"
 import Anthropic from "@anthropic-ai/sdk"
 import { buildCopyPrompt, type CopyCategory } from "@/lib/copy-prompts"
+import { retrieveRelevantPreferences } from "@/lib/rag"
 
 export const maxDuration = 120 // segundos — necessário para LPs e artigos longos
 
@@ -117,6 +118,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
   const safeQuantity = Math.min(Math.max(Number(quantity) || 3, 1), 6)
 
+  const learnedPreferences = await retrieveRelevantPreferences(
+    user.id,
+    `${category} ${framework} ${project.offer} ${additionalContext ?? ""}`,
+    projectId
+  )
+
   const prompt = buildCopyPrompt({
     category: category as CopyCategory,
     framework,
@@ -126,6 +133,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     niche: project.niche,
     additionalContext,
     quantity: safeQuantity,
+    learnedPreferences,
   })
 
   try {

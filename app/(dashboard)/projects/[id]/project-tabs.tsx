@@ -2,10 +2,13 @@
 
 import { useState } from "react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Button } from "@/components/ui/button"
+import { Sparkles } from "lucide-react"
 import { CopiesTab } from "./copies-tab"
 import { ChatTab } from "./chat-tab"
 import { FilesTab } from "./files-tab"
 import { InfoTab } from "./info-tab"
+import { AIPreferencesDialog } from "@/components/ai-preferences-dialog"
 
 type Project = {
   id: string
@@ -43,15 +46,29 @@ export function ProjectTabs({
 }) {
   const [copies, setCopies] = useState(project.copies)
   const [chats, setChats] = useState(project.chats)
+  const [preferencesOpen, setPreferencesOpen] = useState(false)
 
   return (
     <Tabs defaultValue="copies">
-      <TabsList className="mb-6">
-        <TabsTrigger value="copies">Copies ({copies.length})</TabsTrigger>
-        <TabsTrigger value="chat">Chat ({chats.length})</TabsTrigger>
-        <TabsTrigger value="files">Arquivos ({project.files.length})</TabsTrigger>
-        <TabsTrigger value="info">Briefing</TabsTrigger>
-      </TabsList>
+      <div className="flex items-center justify-between mb-6">
+        <TabsList>
+          <TabsTrigger value="copies">Copies ({copies.length})</TabsTrigger>
+          <TabsTrigger value="chat">Chat ({chats.length})</TabsTrigger>
+          <TabsTrigger value="files">Arquivos ({project.files.length})</TabsTrigger>
+          <TabsTrigger value="info">Briefing</TabsTrigger>
+        </TabsList>
+        <Button variant="outline" size="sm" onClick={() => setPreferencesOpen(true)} className="gap-1.5">
+          <Sparkles className="h-3.5 w-3.5 text-primary" />
+          Preferências de IA
+        </Button>
+      </div>
+
+      <AIPreferencesDialog
+        open={preferencesOpen}
+        onOpenChange={setPreferencesOpen}
+        projectId={project.id}
+        projectName={project.name}
+      />
 
       <TabsContent value="copies">
         <CopiesTab

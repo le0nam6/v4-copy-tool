@@ -17,12 +17,12 @@ export default async function ProjectsPage() {
 
   return (
     <div className="flex-1 p-8">
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex items-center justify-between mb-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
         <div>
           <h1 className="text-2xl font-bold">Projetos</h1>
           <p className="text-muted-foreground mt-1">{projects.length} projeto{projects.length !== 1 ? "s" : ""} no total</p>
         </div>
-        <Link href="/projects/new" className="inline-flex items-center gap-2 h-8 px-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/80 transition-colors">
+        <Link href="/projects/new" className="inline-flex items-center gap-2 h-8 px-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium transition-all duration-200 hover:bg-primary/85 hover:shadow-[0_4px_16px_rgba(229,9,20,0.35)] hover:-translate-y-0.5 active:translate-y-0">
           <Plus className="h-4 w-4" />
           Novo Projeto
         </Link>

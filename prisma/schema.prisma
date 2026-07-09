@@ -16,9 +16,10 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  projects Project[]
-  copies   Copy[]
-  chats    Chat[]
+  projects    Project[]
+  copies      Copy[]
+  chats       Chat[]
+  preferences AIPreference[]
 }
 
 model Project {
@@ -36,10 +37,11 @@ model Project {
   userId String
   user   User   @relation(fields: [userId], references: [id])
 
-  files     ProjectFile[]
-  copies    Copy[]
-  chats     Chat[]
-  analytics ProjectAnalytics?
+  files       ProjectFile[]
+  copies      Copy[]
+  chats       Chat[]
+  analytics   ProjectAnalytics?
+  preferences AIPreference[]
 }
 
 model ProjectFile {
@@ -106,4 +108,17 @@ model ProjectAnalytics {
 
   projectId String  @unique
   project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model AIPreference {
+  id        String                       @id @default(cuid())
+  content   String
+  embedding Unsupported("vector(1024)")?
+  createdAt DateTime                     @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
 }

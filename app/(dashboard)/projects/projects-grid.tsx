@@ -58,10 +58,14 @@ export function ProjectsGrid({ initialProjects }: { initialProjects: Project[] }
   return (
     <>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {projects.map((p) => (
-          <div key={p.id} className="relative group">
+        {projects.map((p, i) => (
+          <div
+            key={p.id}
+            className="relative group animate-in fade-in slide-in-from-bottom-2 duration-500"
+            style={{ animationDelay: `${Math.min(i, 8) * 60}ms`, animationFillMode: "backwards" }}
+          >
             <Link href={`/projects/${p.id}`}>
-              <Card className="hover:border-primary/40 hover:shadow-sm transition-all cursor-pointer h-full">
+              <Card className="hover:border-primary/50 hover:shadow-lg hover:-translate-y-1 transition-all duration-200 cursor-pointer h-full">
                 <CardContent className="pt-6">
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex-1 min-w-0 pr-6">
@@ -69,6 +73,9 @@ export function ProjectsGrid({ initialProjects }: { initialProjects: Project[] }
                       <p className="text-sm text-muted-foreground truncate">{p.clientName}</p>
                     </div>
                     <Badge variant={p.status === "ACTIVE" ? "default" : "secondary"} className="shrink-0 text-xs">
+                      {p.status === "ACTIVE" && (
+                        <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-primary-foreground animate-pulse" />
+                      )}
                       {p.status === "ACTIVE" ? "Ativo" : "Arquivado"}
                     </Badge>
                   </div>

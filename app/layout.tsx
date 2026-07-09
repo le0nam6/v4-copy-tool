@@ -10,8 +10,9 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: "V4 Copy Tool",
+  title: "AuraCopy",
   description: "Plataforma de criação de copy — V4 Company",
+  icons: { icon: "/v4-logo.svg" },
 }
 
 export default function RootLayout({

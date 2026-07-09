@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 import Anthropic from "@anthropic-ai/sdk"
 import { buildChatSystemPrompt } from "@/lib/copy-prompts"
+import { retrieveRelevantPreferences } from "@/lib/rag"
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
@@ -41,8 +42,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     take: 20,
   })
 
+  const learnedPreferences = await retrieveRelevantPreferences(chat.userId, content, chat.projectId)
+
   const systemPrompt = chat.project
-    ? buildChatSystemPrompt(chat.project)
+    ? buildChatSystemPrompt(chat.project, learnedPreferences)
     : "Você é um assistente especialista em copywriting e marketing digital da V4 Company. Responda de forma prática e objetiva."
 
   const messages = history.map((m) => ({

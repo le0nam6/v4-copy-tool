@@ -19,7 +19,7 @@ export type CopyCategory =
   | "THREAD"
   | "WHATSAPP"
 
-const CATEGORY_INSTRUCTIONS: Record<CopyCategory, string> = {
+export const CATEGORY_INSTRUCTIONS: Record<CopyCategory, string> = {
   // ── PAGO ──────────────────────────────────────────────────────────
 
   STATIC: `Você está criando copy para um ANÚNCIO ESTÁTICO (imagem única).
@@ -190,6 +190,11 @@ Formate com quebras de linha estratégicas e use *negrito* só para termos centr
 Tom: conversa de 1 para 1. Nada de "prezado cliente" ou linguagem formal.`,
 }
 
+function buildPreferencesSection(learnedPreferences?: string[]) {
+  if (!learnedPreferences || learnedPreferences.length === 0) return ""
+  return `\n## PREFERÊNCIAS APRENDIDAS DO USUÁRIO\nEssas preferências foram ensinadas pelo próprio usuário em conversas anteriores. Aplique-as sempre que forem relevantes ao que está sendo pedido agora:\n${learnedPreferences.map((p) => `- ${p}`).join("\n")}\n`
+}
+
 export function buildCopyPrompt(params: {
   category: CopyCategory
   framework: string
@@ -199,8 +204,9 @@ export function buildCopyPrompt(params: {
   niche: string | null
   additionalContext?: string
   quantity?: number
+  learnedPreferences?: string[]
 }) {
-  const { category, framework, funnelStage, offer, focus, niche, additionalContext, quantity = 3 } = params
+  const { category, framework, funnelStage, offer, focus, niche, additionalContext, quantity = 3, learnedPreferences } = params
 
   const funnelMap: Record<string, string> = {
     TOFU: "público frio — não sabe sobre a marca, foco em problema/dor/desejo",
@@ -259,7 +265,7 @@ Substituições: crucial → decisivo / importante | fundamental → básico / o
 **Negrito: só em termos técnicos centrais ou passos numerados.** Nunca em frases inteiras.
 **Títulos: sentence case.** Só primeira palavra em maiúscula, exceto nomes próprios.
 **Tom com personalidade:** Tenha opinião. Varie o ritmo. Profundidade obrigatória.
-
+${buildPreferencesSection(learnedPreferences)}
 ## OUTPUT OBRIGATÓRIO
 Gere EXATAMENTE ${quantity} ${quantity === 1 ? "opção" : "opções"} de copy seguindo o JSON abaixo. Não escreva nada fora do JSON.
 
@@ -273,13 +279,49 @@ Regras de score: 90-100 = excepcional, 70-89 = forte, 50-69 = médio, <50 = frac
 Cada opção deve ter um ângulo diferente (ex: dor vs. benefício vs. prova social).`
 }
 
+export function buildRevisionPrompt(params: {
+  category: CopyCategory
+  framework: string | null
+  currentContent: string
+  feedback: string
+  offer: string
+  niche: string | null
+  learnedPreferences?: string[]
+}) {
+  const { category, framework, currentContent, feedback, offer, niche, learnedPreferences } = params
+
+  return `Você é um editor de copywriting sênior da V4 Company revisando uma copy existente a pedido do usuário.
+
+## CONTEXTO
+${niche ? `Nicho: ${niche}` : ""}
+Oferta: ${offer}
+Categoria: ${category}
+${framework ? `Framework original: ${framework}` : ""}
+
+## COPY ATUAL (pode já ter sido editada manualmente pelo usuário)
+${currentContent}
+
+## PEDIDO DE AJUSTE DO USUÁRIO
+${feedback}
+
+## INSTRUÇÕES DO FORMATO (mantenha a estrutura da categoria)
+${CATEGORY_INSTRUCTIONS[category] ?? ""}
+
+## HUMANIZAÇÃO — REGRAS OBRIGATÓRIAS
+Proibido: travessão (—), vocabulário de IA (crucial, fundamental, inovador, revolucionário, transformador, poderoso, evidenciando, showcasing, "no mundo atual", "é fundamental que", "isso se traduz em").
+Títulos em sentence case. Negrito só em termos técnicos centrais. Sem gerúndio em cascata. Tom com personalidade e opinião.
+${buildPreferencesSection(learnedPreferences)}
+## OUTPUT
+Responda APENAS com o texto revisado em markdown, aplicando o pedido do usuário. Não escreva nada fora do texto da copy (sem comentários, sem explicações, sem aspas envolvendo o texto).`
+}
+
 export function buildChatSystemPrompt(project: {
   name: string
   clientName: string
   offer: string
   focus: string
   niche: string | null
-}) {
+}, learnedPreferences?: string[]) {
   return `Você é um assistente especialista em marketing digital e copywriting da V4 Company.
 Você está ajudando com o projeto "${project.name}" do cliente "${project.clientName}".
 
@@ -296,5 +338,6 @@ REGRAS DE LINGUAGEM — aplique sempre que gerar ou revisar qualquer texto:
 - Títulos em sentence case (só primeira palavra maiúscula)
 - Negrito só em termos técnicos centrais, nunca em frases
 - Sem gerúndio em cascata, sem paralelismo mecânico repetido, sem regra dos três automática
-- Tom com personalidade e opinião — não relate fatos de forma neutra`
+- Tom com personalidade e opinião — não relate fatos de forma neutra
+${buildPreferencesSection(learnedPreferences)}`
 }
