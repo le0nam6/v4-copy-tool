@@ -18,8 +18,9 @@ const TOKENS_PER_OPTION: Record<string, number> = {
   RECORDED_VIDEO_SCRIPT: 2000,
   AI_VIDEO_SCRIPT: 1500,
   EMAIL_MARKETING: 1400,
-  CAROUSEL: 1200,
+  CAROUSEL: 1600, // agora inclui legenda + set completo do Gerenciador
   REELS_SCRIPT: 1200,
+  STATIC: 1300, // agora inclui legenda + 3×Texto Principal + 3×Título + Descrição
   LINKEDIN_POST: 1000,
   THREAD: 1000,
   GOOGLE_RSA: 900,
@@ -27,7 +28,6 @@ const TOKENS_PER_OPTION: Record<string, number> = {
   FEED_POST: 800,
   STORIES: 800,
   GOOGLE_DISPLAY: 700,
-  STATIC: 600,
   WHATSAPP: 500,
 }
 

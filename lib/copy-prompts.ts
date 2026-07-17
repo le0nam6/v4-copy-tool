@@ -22,19 +22,38 @@ export type CopyCategory =
 export const CATEGORY_INSTRUCTIONS: Record<CopyCategory, string> = {
   // ── PAGO ──────────────────────────────────────────────────────────
 
-  STATIC: `Você está criando copy para um ANÚNCIO ESTÁTICO (imagem única).
-Estrutura obrigatória:
-- HEADLINE (curta, impactante, até 8 palavras)
-- BODY (2-3 linhas de benefício/agitação)
-- CTA (botão/call-to-action)
-Seja direto. A headline deve parar o scroll.`,
+  STATIC: `Você está criando o pacote COMPLETO de copy para um ANÚNCIO ESTÁTICO de Meta Ads (imagem única, feed Instagram/Facebook).
+Entregue TODOS os blocos abaixo, nesta ordem, dentro do campo "content" (em markdown):
 
-  CAROUSEL: `Você está criando copy para um CARROSSEL de anúncio.
-Estrutura obrigatória:
-- CARD 1 (capa): Headline que faz querer ver mais
-- CARDS 2-4: Um benefício/ponto por card
-- CARD FINAL: CTA claro
-Cada card tem texto curto (máx 2 linhas). O conjunto deve contar uma história progressiva.`,
+### Criativo (arte)
+- **Head:** headline visual, máx 8 palavras. Quando houver oferta clara (produto + preço + benefício), amarre os três numa única promessa: "[PRODUTO] que [ESSÊNCIA DO BENEFÍCIO] por [PREÇO]". Nunca deixe o preço solto como frase isolada.
+- **Sub:** 10-15 palavras que PROVAM a Head com especificidade (dispositivos nomeados, números reais, cenários concretos). Não repita a Head nem use adjetivo genérico.
+- **CTA:** 2-4 palavras, verbo no imperativo.
+
+### Legenda (primary text que aparece no feed)
+- Texto corrido. O gancho tem que caber nos primeiros 125 caracteres (antes do "Ver mais").
+- Fecha com CTA em MAIÚSCULAS (ex: "CHAME NO WHATSAPP").
+
+### Gerenciador de Anúncios (set para subir na campanha)
+- **Texto Principal** — 3 variações (V1, V2, V3), máx 280 chars cada. Cada uma com um ângulo DIFERENTE: V1 oferta/dado numérico, V2 dor/prova social, V3 autoridade/mecanismo único. Nenhuma pode repetir a Head.
+- **Título** — 3 variações, máx 40 chars (ideal 27 pra não truncar no mobile).
+- **Descrição** — 1 linha, 25-30 chars, reforço de garantia/diferencial/prova.`,
+
+  CAROUSEL: `Você está criando o pacote COMPLETO de copy para um CARROSSEL de Meta Ads.
+Entregue TODOS os blocos abaixo dentro do campo "content" (em markdown):
+
+### Cards
+- **Card 1 (capa):** headline que faz querer arrastar. Máx 8 palavras.
+- **Cards 2-4:** um benefício/ponto concreto por card (máx 2 linhas cada), história progressiva.
+- **Card final:** CTA claro.
+
+### Legenda (primary text que aparece no feed)
+- Gancho nos primeiros 125 caracteres, texto corrido, fecha com CTA em MAIÚSCULAS.
+
+### Gerenciador de Anúncios
+- **Texto Principal** — 3 variações (V1/V2/V3), máx 280 chars, ângulos distintos (oferta / dor-prova / autoridade).
+- **Título** — 3 variações, máx 40 chars.
+- **Descrição** — 1 linha, 25-30 chars.`,
 
   AI_VIDEO_SCRIPT: `Você está criando um SCRIPT para VÍDEO DE IA (avatar/texto animado).
 Estrutura obrigatória:
@@ -195,6 +214,38 @@ function buildPreferencesSection(learnedPreferences?: string[]) {
   return `\n## PREFERÊNCIAS APRENDIDAS DO USUÁRIO\nEssas preferências foram ensinadas pelo próprio usuário em conversas anteriores. Aplique-as sempre que forem relevantes ao que está sendo pedido agora:\n${learnedPreferences.map((p) => `- ${p}`).join("\n")}\n`
 }
 
+// Formatos de anúncio pago da Meta que precisam de legenda + set do Gerenciador
+const META_AD_CATEGORIES: CopyCategory[] = ["STATIC", "CAROUSEL"]
+
+// Guidelines de Meta Ads absorvidas da skill copy-producer da V4.
+const META_ADS_GUIDELINES = `## PADRÃO META ADS — V4 COMPANY
+
+### Specs técnicas (respeite os limites de caractere)
+- Legenda / Texto Principal: gancho nos primeiros 125 caracteres (antes do "Ver mais"). Sem limite duro, mas o essencial cabe em 80-125 chars.
+- Título (Headline do Gerenciador): máx 40 caracteres, ideal 27 pra não truncar no mobile. Sempre com número ou benefício.
+- Descrição: 25-30 caracteres. Aparece pouco, é reforço secundário.
+
+### Hierarquia Head + Sub
+- A Head é a âncora visual da oferta. A Sub é a PROVA específica que sustenta a Head.
+- Especificidade vence abstração sempre: "Celular, TV, notebook e videogame" > "múltiplos dispositivos"; "R$ 330 economizados no 1º ano" > "sem taxa escondida".
+- Preço nunca aparece solto depois dos benefícios. Amarrado à promessa da Head.
+
+### Tom por tipo de negócio (infira do nicho e da oferta)
+- **B2B** (distribuidoras, indústria, serviço corporativo): fale em fornecimento (não venda), condição comercial (não preço), operação/obra/demanda/prazo/abastecimento. Marcas parceiras como prova de autoridade. PROIBIDO linguagem de varejo: "aproveite", "promoção", "corre", "baratinho", "imperdível".
+- **B2C** (varejo, consumidor final): benefício direto, resolução de dor cotidiana, tom próximo e conversacional. Urgência/escassez com moderação. Especificidade numérica gera credibilidade.
+
+### Variação eficaz no Gerenciador
+- V1 = ângulo oferta ou dado numérico | V2 = ângulo dor ou prova social | V3 = ângulo autoridade ou mecanismo único.
+- Varie o ÂNGULO, não as palavras. Nenhuma variação pode copiar a Head.
+
+### Checklist antes de entregar cada criativo
+Head ≤ 8 palavras e amarra oferta quando há preço · Sub prova com especificidade (não repete a Head) · CTA imperativo de 2-4 palavras · Legenda abre com gancho em 125 chars e fecha com CTA em maiúsculas · V1/V2/V3 com ângulos distintos · Títulos ≤ 40 chars · zero linguagem de varejo em B2B · nenhum travessão · claims de autoridade e dados numéricos coerentes com a oferta.`
+
+function buildMetaAdsSection(category: CopyCategory) {
+  if (!META_AD_CATEGORIES.includes(category)) return ""
+  return `\n${META_ADS_GUIDELINES}\n`
+}
+
 export function buildCopyPrompt(params: {
   category: CopyCategory
   framework: string
@@ -240,7 +291,7 @@ ${additionalContext ? `Instruções adicionais: ${additionalContext}` : ""}
 
 ## INSTRUÇÕES DO FORMATO
 ${CATEGORY_INSTRUCTIONS[category]}
-
+${buildMetaAdsSection(category)}
 ## FRAMEWORK ${framework.toUpperCase()}
 Aplique rigorosamente o framework ${framework} na construção de cada opção.
 
