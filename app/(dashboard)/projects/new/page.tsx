@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -44,6 +44,7 @@ export default function NewProjectPage() {
   const router = useRouter()
   const [step, setStep] = useState(0)
   const [loading, setLoading] = useState(false)
+  const submittingRef = useRef(false)
   const [selectedFoci, setSelectedFoci] = useState<string[]>([])
   const [csvFile, setCsvFile] = useState<File | null>(null)
   const [transcripts, setTranscripts] = useState<File[]>([])
@@ -75,6 +76,11 @@ export default function NewProjectPage() {
   }
 
   async function onSubmit(data: FormData) {
+    // Trava contra duplo-clique / duplo-submit — a atualização de `loading`
+    // via setState só reflete no `disabled` do botão no próximo render, o
+    // que deixa uma janela para dois cliques rápidos dispararem dois POSTs.
+    if (submittingRef.current) return
+    submittingRef.current = true
     setLoading(true)
     try {
       const formData = new FormData()
@@ -100,6 +106,7 @@ export default function NewProjectPage() {
       toast.error("Erro interno")
     } finally {
       setLoading(false)
+      submittingRef.current = false
     }
   }
 
@@ -130,7 +137,15 @@ export default function NewProjectPage() {
         <Progress value={((step) / (STEPS.length - 1)) * 100} className="h-1.5 mt-3" />
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)}>
+      {/*
+        Não usamos o submit nativo do form. Em um wizard com múltiplos
+        <input>/<button> por etapa, depender do type="submit" nativo é frágil
+        (Enter em qualquer campo, ou um botão sem type reconhecido, pode
+        disparar submissão antes da etapa de revisão — causando criação de
+        projeto duplicado). A criação só acontece pelo onClick explícito do
+        botão "Criar Projeto".
+      */}
+      <form onSubmit={(e) => e.preventDefault()}>
         <Card>
           {/* Step 0: Project basics */}
           {step === 0 && (
@@ -328,7 +343,7 @@ export default function NewProjectPage() {
               <ArrowRight className="h-4 w-4" />
             </Button>
           ) : (
-            <Button type="submit" disabled={loading} className="gap-2">
+            <Button type="button" onClick={handleSubmit(onSubmit)} disabled={loading} className="gap-2">
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle className="h-4 w-4" />}
               Criar Projeto
             </Button>
